@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <!-- Google Analytics Tracking Tag -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JSD1EFT6VT"></script>
@@ -10,11 +9,13 @@
     gtag('js', new Date());
     gtag('config', 'G-JSD1EFT6VT');
   </script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SANTO FORNO — Cardápio Digital</title>
   <meta name="description" content="Pães de fermentação natural e massas artesanais em Serra Negra - SP." />
   <link rel="icon" href="imagens/ROND.png" type="image/x-icon" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -36,6 +37,7 @@
         <span></span>
         <span></span>
       </label>
+
       <ul>
         <li><a href="#paes">Pães e Massas da Casa</a></li>
         <li><a href="#tortas">Tortas</a></li>
@@ -50,7 +52,6 @@
       </ul>
     </nav>
 
-    <!-- Faixa Laranja de Destaque da Logo (fora do nav para ocupar 100% sem borda azul) -->
     <div class="faixa-laranja-header">
       <div class="brand-container">
         <img src="imagens/Logo oficial SF.png" alt="Logo Santo Forno" class="logo-img" />
@@ -65,92 +66,144 @@
     <h1 class="menu-titulo">Menu</h1>
 
     <!-- ==========================================================================
-         MODAL DO CARRINHO (COMEÇA ESCONDIDO)
+         MODAL DE FOTO DO PRODUTO (PROPORÇÃO 1:1 PADRONIZADA)
+         ========================================================================== -->
+    <div class="foto-modal-overlay escondido" id="foto-produto-modal">
+      <div class="foto-modal-conteudo">
+        <button type="button" class="btn-fechar-foto" id="btn-fechar-foto" aria-label="Fechar foto">&times;</button>
+        <div class="foto-quadrada-wrapper">
+          <img id="foto-modal-img" src="" alt="Foto do produto" />
+        </div>
+        <div class="foto-modal-legenda">
+          <h4 id="foto-modal-nome"></h4>
+          <span id="foto-modal-preco"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         MODAL DO CARRINHO MULTI-ETAPAS (COMEÇA ESCONDIDO)
          ========================================================================== -->
     <div class="carrinho-modal-overlay escondido" id="carrinho-modal">
       <div class="carrinho-modal-conteudo">
-        <!-- Cabeçalho do Modal -->
         <div class="carrinho-modal-header">
           <h2>🛒 Seu Pedido</h2>
           <button class="btn-fechar-modal" id="btn-fechar-modal">&times;</button>
         </div>
 
-        <!-- Lista de Itens do Pedido -->
-        <div class="carrinho-modal-corpo">
-          <ul id="lista-carrinho" class="lista-carrinho">
-            <li class="item-vazio">Nenhum item adicionado ainda.</li>
-          </ul>
+        <div class="carrinho-etapas-nav" id="carrinho-etapas-nav">
+          <button type="button" class="etapa-tab ativa" data-etapa="1">1. Carrinho</button>
+          <span class="etapa-separador">|</span>
+          <button type="button" class="etapa-tab" data-etapa="2">2. Agendamento</button>
+          <span class="etapa-separador escondido" id="sep-etapa-3">|</span>
+          <button type="button" class="etapa-tab escondido" id="tab-etapa-3" data-etapa="3">3. Entrega</button>
         </div>
 
-        <!-- Opção de Frete Serra Negra + Campos Condicionais -->
-        <div class="carrinho-modal-frete">
-          <label class="frete-opcao">
-            <input type="checkbox" id="checkbox-frete" />
-            <span>Frete Serra Negra <strong>R$ 5,00</strong></span>
-          </label>
-          <span class="frete-obs">*Demais fretes (região ou Correios) a consultar</span>
+        <!-- ETAPA 1: ITENS DO CARRINHO -->
+        <div class="carrinho-etapa-painel" id="painel-etapa-1">
+          <div class="carrinho-modal-corpo">
+            <ul id="lista-carrinho" class="lista-carrinho">
+              <li class="item-vazio">Nenhum item adicionado ainda.</li>
+            </ul>
 
-          <!-- Campos que só aparecem se o checkbox acima for marcado -->
-          <div id="campos-entrega" class="campos-entrega escondido">
-            <input type="text" id="nome-recebedor" class="input-entrega" placeholder="Nome de quem vai receber" />
-            <input type="text" id="endereco-entrega" class="input-entrega"
-              placeholder="Endereço completo (Rua, nº, bairro)" />
-          </div>
-
-          <!-- Opção Obrigatória para Tortas (aparece automaticamente se houver torta no carrinho) -->
-          <div id="bloco-opcao-torta" class="carrinho-modal-frete escondido">
-            <span class="titulo-opcao-torta">🥧 Como deseja retirar sua(s) torta(s)? *</span>
-            <label class="frete-opcao">
-              <input type="radio" name="opcao-torta" value="Retirar torta congelada" />
-              <span>Retirar torta congelada</span>
-            </label>
-            <label class="frete-opcao">
-              <input type="radio" name="opcao-torta" value="Retirar torta pronta para consumo" />
-              <span>Retirar torta pronta para consumo</span>
-            </label>
-            <span id="aviso-torta-obrigatoria" class="aviso-obrigatorio escondido">
-              *Selecione uma opção acima para as tortas.
-            </span>
-          </div>
-
-        </div>
-        <!-- Data de Retirada / Entrega e Observações do Pedido -->
-        <div class="carrinho-modal-agendamento">
-          <div class="campo-agendamento">
-            <label for="data-retirada" class="label-agendamento">
-              📅 Data desejada para retirada/entrega:*
-            </label>
-            <input type="date" id="data-retirada" class="input-entrega" required />
-
-            <span id="aviso-data-obrigatoria" class="aviso-obrigatorio escondido">
-              *Por favor, selecione a data desejada para retirada ou entrega.
-            </span>
-
-            <!-- Aviso cordial caso a data tenha menos de 3 dias de antecedência -->
-            <div id="aviso-prazo-curto" class="aviso-prazo escondido">
-              💛 <strong>Nota da Santo Forno:</strong> Somos uma padaria artesanal de fermentação natural e produzimos
-              tudo fresquinho sob demanda. Para pedidos com menos de 3 dias de antecedência, pode acontecer de não
-              termos todos os itens disponíveis a pronta entrega — mas faremos o possível para te atender com carinho!
+            <div id="bloco-opcao-torta" class="bloco-destaque-modal escondido">
+              <span class="titulo-opcao-torta">🥧 Como deseja retirar sua(s) torta(s)? *</span>
+              <label class="frete-opcao">
+                <input type="radio" name="opcao-torta" value="Retirar torta congelada" />
+                <span>Retirar torta congelada</span>
+              </label>
+              <label class="frete-opcao">
+                <input type="radio" name="opcao-torta" value="Retirar torta pronta para consumo" />
+                <span>Retirar torta pronta para consumo</span>
+              </label>
+              <span id="aviso-torta-obrigatoria" class="aviso-obrigatorio escondido">
+                *Selecione uma opção acima para as tortas.
+              </span>
             </div>
           </div>
+        </div>
 
-          <div class="campo-agendamento">
-            <label for="observacoes-pedido" class="label-agendamento">
-              📝 Observações do pedido (opcional):
-            </label>
-            <textarea id="observacoes-pedido" class="input-entrega textarea-obs" rows="2"
-              placeholder="Ex.: Ponto de referência, horário aproximado de retirada, recado..."></textarea>
+        <!-- ETAPA 2: AGENDAMENTO & MODALIDADE -->
+        <div class="carrinho-etapa-painel escondido" id="painel-etapa-2">
+          <div class="carrinho-modal-corpo">
+            <div class="campo-agendamento">
+              <label for="nome-cliente" class="label-agendamento">👤 Seu nome: *</label>
+              <input type="text" id="nome-cliente" class="input-entrega" placeholder="Digite seu nome completo" />
+              <span id="aviso-nome-obrigatorio" class="aviso-obrigatorio escondido">
+                *Por favor, informe seu nome.
+              </span>
+            </div>
+
+            <div class="campo-agendamento">
+              <label for="data-retirada" class="label-agendamento">📅 Data desejada: *</label>
+              <input type="date" id="data-retirada" class="input-entrega" required />
+              <span id="aviso-data-obrigatoria" class="aviso-obrigatorio escondido">
+                *Selecione a data desejada para retirada ou entrega.
+              </span>
+
+              <div id="aviso-prazo-curto" class="aviso-prazo escondido">
+                💛 <strong>Nota da Santo Forno:</strong> Produzimos tudo artesanalmente sob demanda. Para pedidos com
+                menos de 3 dias de antecedência, confirmaremos a disponibilidade pelo WhatsApp com carinho!
+              </div>
+            </div>
+
+            <div class="campo-agendamento">
+              <span class="label-agendamento">📦 Como deseja receber? *</span>
+              <label class="frete-opcao card-modalidade">
+                <input type="radio" name="modalidade-entrega" value="retirada" checked />
+                <span>🏠 Retirada no local <strong>(Grátis)</strong></span>
+              </label>
+              <label class="frete-opcao card-modalidade">
+                <input type="radio" name="modalidade-entrega" value="entrega" />
+                <span>🚚 Entrega em Serra Negra <strong>(+R$ 5,00)</strong></span>
+              </label>
+              <span class="frete-obs">*Demais cidades ou envio pelos Correios: a combinar no WhatsApp</span>
+            </div>
+
+            <div class="campo-agendamento" id="bloco-obs-retirada">
+              <label for="observacoes-pedido" class="label-agendamento">📝 Observações (opcional):</label>
+              <textarea id="observacoes-pedido" class="input-entrega textarea-obs" rows="2"
+                placeholder="Ex.: Horário aproximado de retirada, recado..."></textarea>
+            </div>
           </div>
         </div>
-        <!-- Rodapé do Modal com Total e Ações -->
+
+        <!-- ETAPA 3: ENDEREÇO DE ENTREGA -->
+        <div class="carrinho-etapa-painel escondido" id="painel-etapa-3">
+          <div class="carrinho-modal-corpo">
+            <div class="campo-agendamento">
+              <label for="nome-recebedor" class="label-agendamento">👤 Nome de quem vai receber: *</label>
+              <input type="text" id="nome-recebedor" class="input-entrega" placeholder="Nome do recebedor" />
+            </div>
+
+            <div class="campo-agendamento">
+              <label for="endereco-entrega" class="label-agendamento">📍 Endereço completo em Serra Negra: *</label>
+              <input type="text" id="endereco-entrega" class="input-entrega"
+                placeholder="Rua, número, bairro e complemento" />
+              <span id="aviso-endereco-obrigatorio" class="aviso-obrigatorio escondido">
+                *Por favor, informe o endereço completo para entrega.
+              </span>
+            </div>
+
+            <div class="campo-agendamento">
+              <label for="observacoes-entrega" class="label-agendamento">📝 Ponto de referência / Observações (opcional):</label>
+              <textarea id="observacoes-entrega" class="input-entrega textarea-obs" rows="2"
+                placeholder="Ex.: Portão azul, interfone, horário preferido..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rodapé Dinâmico do Modal -->
         <div class="carrinho-modal-rodape">
           <div class="resumo-total">
             <span>Total:</span>
             <strong id="total-pedido">R$ 0,00</strong>
           </div>
           <div class="acoes-carrinho">
-            <button id="btn-limpar-pedido" class="btn-limpar">🗑️ Limpar</button>
-            <button id="btn-enviar-whatsapp" class="btn-finalizar-whatsapp">
+            <button type="button" id="btn-limpar-pedido" class="btn-limpar">🗑️ Limpar</button>
+            <button type="button" id="btn-voltar-etapa" class="btn-voltar-etapa escondido">← Voltar</button>
+            <button type="button" id="btn-avancar-etapa" class="btn-avancar-etapa">Continuar →</button>
+            <button type="button" id="btn-enviar-whatsapp" class="btn-finalizar-whatsapp escondido">
               📲 Fazer Pedido
             </button>
           </div>
@@ -167,21 +220,36 @@
       <ul class="lista-produtos">
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Queijo Alvorada da Serra</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Queijo Alvorada da Serra</span>
+              <button type="button" class="btn-ver-foto" data-foto= "imagens/PAO COM QUEIJO ALVORADA.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 45</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Tradicional</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Tradicional</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/TRADICIONAL.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 35</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Toscano</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Toscano (Azeite Extra Virgem)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/TOSCANO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo">Mais vendido!</span>
           </div>
           <span class="preco">R$ 40</span>
@@ -189,21 +257,36 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Integral</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Integral (30%)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/INTEGRAL.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 40</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Multigrãos</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Multigrãos</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/multigraoss.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
-          <span class="preco">R$ 40</span>
+          <span class="preco">R$ 43</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Pesto</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Pesto</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/TOSCANO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 40</span>
           <button class="btn-adicionar">Adicionar</button>
@@ -221,7 +304,12 @@
       <ul class="lista-produtos">
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Focaccia Italiana</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Focaccia Italiana</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/FOCACCIA.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo selo-bloco animate__animated animate__zoomIn">Sucesso de Vendas</span>
           </div>
           <span class="preco">R$ 70</span>
@@ -229,7 +317,12 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Pão de Queijo Mineiro (0,5Kg)</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Pão de Queijo Mineiro (0,5Kg)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/pdq.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <i class="obs">*Assado acréscimo de R$5</i>
           </div>
           <span class="preco">R$ 30</span>
@@ -237,7 +330,12 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Granola Artesanal</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Granola Artesanal</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/granola-tradicional.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo animate__animated animate__zoomIn">Mais Vendido!</span>
           </div>
           <span class="preco">R$ 45</span>
@@ -245,14 +343,24 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Granola Salgada</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Granola Salgada</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/granola-salgada.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 45</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Caseirinho</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Caseirinho</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/caseirinho.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <i class="obs">Pão Macio</i>
           </div>
           <span class="preco">R$ 25</span>
@@ -260,7 +368,38 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Brioche</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Tortano 2kg</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/TORTANO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
+            <span class="selo selo-bloco animate__animated animate__zoomIn">Lançamento</span>
+          </div>
+          <span class="preco">R$ 120</span>
+          <button class="btn-adicionar">Adicionar</button>
+        </li>
+         <li class="produto">
+          <div class="info-produto">
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Pão de Milho 1kg</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/MILHO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
+            <span class="selo selo-bloco animate__animated animate__zoomIn">Lançamento</span>
+          </div>
+          <span class="preco">R$ 70</span>
+          <button class="btn-adicionar">Adicionar</button>
+        </li>
+         <li class="produto">
+          <div class="info-produto">
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Brioche</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/BRIOCHEE.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo selo-bloco animate__animated animate__zoomIn">Lançamento</span>
           </div>
           <span class="preco">R$ 65</span>
@@ -268,14 +407,19 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Brioche com blend de chocolate nobre</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Brioche com blend de chocolate nobre</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/BRIOCHE CHOCO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo selo-bloco animate__animated animate__zoomIn">Lançamento</span>
           </div>
           <span class="preco">R$ 70</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
       </ul>
-      <img src="imagens/FOCACCIA.jpg" alt="Especiais da Casa Santo Forno" class="imagem-produto-especiais" />
+      <img src="imagens/FOCACCIA.webp" alt="Especiais da Casa Santo Forno" class="imagem-produto" />
     </section>
 
     <!-- ----------------------------------------------------------------------
@@ -288,21 +432,36 @@
       <ul class="lista-produtos">
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Ravioli de Ragu de Ossobuco (0,5Kg)</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Ravioli de Ragu de Ossobuco (0,5Kg)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/RAVIOLIERAGU.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 75</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Ravioli de Boursin (0,5Kg)</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Ravioli de Boursin (0,5Kg)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/RAVIOLIBOURSIN.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 75</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Capeletti de Linguiça com Parmesão (0,5Kg)</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Capeletti de Linguiça com Parmesão (0,5Kg)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/CAPELETTIBRODO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo">Mais Vendido!</span>
           </div>
           <span class="preco">R$ 55</span>
@@ -310,48 +469,74 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Capeletti de 4 queijos (0,5Kg)</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Capeletti de 4 queijos (0,5Kg)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/CAPELETTIBRODO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 60</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Capeletti de Ragu de Ossobuco (0,5Kg)</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Capeletti de Ragu de Ossobuco (0,5Kg)</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/CAPELETTIBRODO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 65</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
       </ul>
+
       <p class="subtitulo-massa">Recomendamos fazer sua massa com nosso:</p>
       <ul class="lista-produtos">
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Ragu de Ossobuco</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Ragu de Ossobuco</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/RAVIOLIERAGU.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 55</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Brodo</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Brodo</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/CAPELETTIBRODO.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 27</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Molho napolitano</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Molho napolitano</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/RAVIOLIBOURSIN.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 27</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
       </ul>
-      <img src="imagens/CAPELETTI.jpg" alt="Massas Artesanais Santo Forno" class="imagem-produto-massas" />
+      <img src="imagens/CAPELETTI.jpg" alt="Massas Artesanais Santo Forno" class="imagem-produto" />
     </section>
 
     <!-- ----------------------------------------------------------------------
-         2.4. SECÇÃO: EMPÓRIO DAS TORTAS
+         2.4. SECÇÃO: EMPÓRIO DAS TORTAS (SEM ÍCONE DE CÂMERA — JÁ POSSUEM FOTO)
          ---------------------------------------------------------------------- -->
     <section id="tortas" class="secao-cardapio">
       <h3>Empório das Tortas</h3>
@@ -362,7 +547,6 @@
       <p class="obs-paragrafo">Todas as tortas rendem de 10 a 12 fatias bem servidas.</p>
 
       <div class="mosaico-tortas">
-        <!-- Tortas Salgadas (com fundo azul-claro translúcido) -->
         <div class="item-torta item-torta-salgada produto">
           <img src="imagens/TORTA-DE-FRANGO.webp" alt="Torta de Frango com Catupiry" />
           <span class="nome-produto">Torta de Frango com Catupiry</span>
@@ -379,7 +563,6 @@
           <button class="btn-adicionar btn-adicionar-torta">Adicionar</button>
         </div>
 
-        <!-- Tortas Doces (padrão bege/laranjinha) -->
         <div class="item-torta produto">
           <img src="imagens/ALEMA.jpg" alt="Torta Alemã" />
           <span class="nome-produto">Torta Alemã</span>
@@ -437,6 +620,7 @@
         </div>
       </div>
     </section>
+
     <!-- ----------------------------------------------------------------------
          2.5. SECÇÃO: SANTA COLMEIA (MEL E PRODUTOS APÍCOLAS)
          ---------------------------------------------------------------------- -->
@@ -453,19 +637,28 @@
           inigualável: <strong>mel de verdade</strong>.
         </p>
       </div>
-      <img src="imagens/APIARIO.jpeg" alt="Apiário Santa Colmeia na Serra da Mantiqueira" class="imagem-apiario" />
       <div class="santa-colmeia-produtos">
         <ul class="lista-produtos">
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Mel 330g</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Mel 330g</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/mel fundo branco.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
             </div>
             <span class="preco">R$ 25</span>
             <button class="btn-adicionar">Adicionar</button>
           </li>
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Mel 750g</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Mel 750g</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/mel750 fundo branco.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
               <i class="obs">*Floradas especiais +R$ 5</i>
             </div>
             <span class="preco">R$ 60</span>
@@ -473,7 +666,12 @@
           </li>
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Própolis 30 ml</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Própolis 30 ml</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/propolis fundo branco.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
               <i class="obs">*30% álcool de cereal</i>
             </div>
             <span class="preco">R$ 30</span>
@@ -481,7 +679,12 @@
           </li>
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Pólen Apícola 80g</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Pólen Apícola 80g</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/polen fundo branco.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
             </div>
             <span class="preco">R$ 35</span>
             <button class="btn-adicionar">Adicionar</button>
@@ -510,21 +713,36 @@
         <ul class="lista-produtos">
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Queijo Fresco</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Queijo Fresco</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/frescosolo.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
             </div>
             <span class="preco">R$ 30</span>
             <button class="btn-adicionar">Adicionar</button>
           </li>
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Queijo Boursin</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Queijo Boursin</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/boursinsolo.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
             </div>
             <span class="preco">R$ 30</span>
             <button class="btn-adicionar">Adicionar</button>
           </li>
           <li class="produto">
             <div class="info-produto">
-              <span class="nome-produto">Queijo Meia Cura</span>
+              <div class="linha-nome-foto">
+                <span class="nome-produto">Queijo Meia Cura</span>
+                <button type="button" class="btn-ver-foto" data-foto="imagens/MEIA CURA.webp" aria-label="Ver foto">
+                  <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+                </button>
+              </div>
               <span class="selo animate__animated animate__zoomIn">Mais Vendido!</span>
             </div>
             <span class="preco">R$ 35</span>
@@ -532,8 +750,8 @@
           </li>
         </ul>
       </div>
-      <img src="imagens/QUEIJOS ALVORADA.jpg" alt="Queijos Artesanais Alvorada da Serra"
-        class="imagem-produto-inteira" />
+      <!-- Padronizada no mesmo tamanho da foto do Mel e dos Pães -->
+      <img src="imagens/QUEIJOS ALVORADA.webp" alt="Queijos Artesanais Alvorada da Serra" class="imagem-produto" />
     </section>
 
     <!-- ----------------------------------------------------------------------
@@ -559,21 +777,36 @@
       <ul class="lista-produtos">
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Geléia de Pimenta 200g</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Geléia de Pimenta 200g</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/pimenta.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 40</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Geléia de Gengibre 200g</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Geléia de Gengibre 200g</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/gengibre.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 40</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Geléia de Limão Siciliano 200g</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Geléia de Limão Siciliano 200g</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/limao siciliano.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
             <span class="selo animate__animated animate__zoomIn">Mais Vendido!</span>
           </div>
           <span class="preco">R$ 40</span>
@@ -581,34 +814,40 @@
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Geléia de Licor de Maracujá 200g</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Geléia de Licor de Maracujá 200g</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/maracuja.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 40</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
         <li class="produto">
           <div class="info-produto">
-            <span class="nome-produto">Chutney de Manga 200g</span>
+            <div class="linha-nome-foto">
+              <span class="nome-produto">Chutney de Manga 200g</span>
+              <button type="button" class="btn-ver-foto" data-foto="imagens/chutney.webp" aria-label="Ver foto">
+                <img src="imagens/camera icone.webp" alt="Ver foto" class="icone-camera" />
+              </button>
+            </div>
           </div>
           <span class="preco">R$ 45</span>
           <button class="btn-adicionar">Adicionar</button>
         </li>
       </ul>
-      <img src="imagens/GELEIA.jpg" alt="Pote de geléia artesanal Belo Sapore" class="imagem-produto-ampliada" />
+      <img src="imagens/todas as geleias.webp" alt="Pote de geléia artesanal Belo Sapore" class="imagem-produto" />
     </section>
 
     <!-- BOTÃO FLUTUANTE DO CARRINHO + BALÕES DE AVISO -->
     <div class="carrinho-flutuante-wrapper">
-      <!-- 1. Balão Laranja (Lembrete automático a cada 1 minuto) -->
       <div class="tooltip-carrinho escondido" id="tooltip-carrinho">
         Confira<br />seu pedido<br />aqui
       </div>
-
-      <!-- 2. Balão Azul (SÓ aparece imediatamente ao clicar em "Adicionar") -->
       <div class="tooltip-carrinho tooltip-adicionado escondido" id="toast-adicionado">
         ✓ Item<br />adicionado!
       </div>
-
       <button class="carrinho-flutuante" id="btn-abrir-carrinho" title="Ver Carrinho">
         <img src="imagens/CARRINHO-SITE.webp" alt="Carrinho de Compras" class="icone-carrinho-img" />
         <span id="contador-pedido" class="badge-contador">0</span>
@@ -646,34 +885,9 @@
          2.10. SECÇÃO: AVALIAÇÕES DE CLIENTES
          ---------------------------------------------------------------------- -->
     <section id="avaliacoes" class="secao-cardapio secao-avaliacoes">
-      <h3>O que nossos clientes dizem</h3>
-      <p class="descricao-secao">Avaliações no Google</p>
-      <div class="cards-avaliacoes">
-        <div class="card-avaliacao">
-          <div class="estrelas">★★★★★</div>
-          <p class="texto-avaliacao">
-            "Os pães de fermentação natural e os capelettis são espetaculares! Dá para sentir o cuidado artesanal e o
-            sabor do queijo de verdade em cada pedaço."
-          </p>
-          <span class="autor-avaliacao">— Cliente Google</span>
-        </div>
-        <div class="card-avaliacao">
-          <div class="estrelas">★★★★★</div>
-          <p class="texto-avaliacao">
-            "Atendimento impecável e produtos de primeiríssima qualidade. A focaccia e o pão toscano são meus
-            favoritos para a mesa em família."
-          </p>
-          <span class="autor-avaliacao">— Cliente Google</span>
-        </div>
-      </div>
-      <div class="botoes-avaliacoes">
-        <a href="https://share.google/I1H2Zja1DKblYSSiT" target="_blank" class="btn-ver-avaliacoes">
-          Ver mais no Google
-        </a>
-        <a href="https://g.page/r/CcaCV4fHKdFTEAI/review" target="_blank" class="btn-avaliar">
-          Faça sua Avaliação
-        </a>
-      </div>
+      <h3>O que nossos clientes dizem no Google</h3>
+      <div class="sk-ww-google-reviews" data-embed-id="25734114"></div>
+      <script src="https://widgets.sociablekit.com/google-reviews/widget.js" defer></script>
     </section>
 
     <!-- ----------------------------------------------------------------------
@@ -682,6 +896,7 @@
     <section id="faq" class="secao-cardapio secao-faq">
       <h3 class="faq-titulo-principal">FAQ</h3>
       <p class="faq-subtitulo">Perguntas Frequentes — Clique na pergunta para ver a resposta</p>
+
       <div class="faq-categoria">
         <h4>1. Pedidos e Funcionamento</h4>
         <details class="faq-item">
@@ -702,6 +917,7 @@
             retirada no local (sob encomenda) ou delivery.</p>
         </details>
       </div>
+
       <div class="faq-categoria">
         <h4>2. Produtos e Disponibilidade</h4>
         <details class="faq-item">
@@ -724,6 +940,7 @@
             glúten e não são indicados para pessoas celíacas.</p>
         </details>
       </div>
+
       <div class="faq-categoria">
         <h4>3. Entregas e Pagamento</h4>
         <details class="faq-item">
@@ -818,8 +1035,6 @@
     setInterval(dispararAnimacaoCarrinho, 20000);
   </script>
 
-  <!-- Conexão obrigatória com o arquivo script.js -->
   <script src="script.js"></script>
 </body>
-
 </html>

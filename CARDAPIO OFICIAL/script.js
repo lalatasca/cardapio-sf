@@ -5,41 +5,113 @@ const contador = document.querySelector('#contador-pedido');
 const totalPedidoElemento = document.querySelector('#total-pedido');
 const listaCarrinho = document.querySelector('#lista-carrinho');
 
-// Modal e Botões de Controle do Carrinho
+// Modal de Foto do Produto (1:1)
+const modalFotoProduto = document.querySelector('#foto-produto-modal');
+const btnFecharFoto = document.querySelector('#btn-fechar-foto');
+const fotoModalImg = document.querySelector('#foto-modal-img');
+const fotoModalNome = document.querySelector('#foto-modal-nome');
+const fotoModalPreco = document.querySelector('#foto-modal-preco');
+
+// Modal e Botões de Navegação entre Etapas
 const btnAbrirCarrinho = document.querySelector('#btn-abrir-carrinho');
 const btnFecharModal = document.querySelector('#btn-fechar-modal');
 const modalCarrinho = document.querySelector('#carrinho-modal');
 const btnLimpar = document.querySelector('#btn-limpar-pedido');
+const btnVoltarEtapa = document.querySelector('#btn-voltar-etapa');
+const btnAvancarEtapa = document.querySelector('#btn-avancar-etapa');
+const btnEnviarWhatsapp = document.querySelector('#btn-enviar-whatsapp');
 
-// Elementos de Frete e Entrega
-const checkboxFrete = document.querySelector('#checkbox-frete');
-const camposEntrega = document.querySelector('#campos-entrega');
+// Abas e Painéis das Etapas
+const tabsEtapas = document.querySelectorAll('.etapa-tab');
+const tabEtapa3 = document.querySelector('#tab-etapa-3');
+const sepEtapa3 = document.querySelector('#sep-etapa-3');
+const paineisEtapas = {
+  1: document.querySelector('#painel-etapa-1'),
+  2: document.querySelector('#painel-etapa-2'),
+  3: document.querySelector('#painel-etapa-3')
+};
 
-// Elementos de Variação das Tortas
+// Etapa 1: Tortas
 const blocoOpcaoTorta = document.querySelector('#bloco-opcao-torta');
 const radiosTorta = document.querySelectorAll('input[name="opcao-torta"]');
 const avisoTortaObrigatoria = document.querySelector('#aviso-torta-obrigatoria');
 
-// Elementos de Data de Retirada e Observações
+// Etapa 2: Nome, Data, Modalidade e Observações (Retirada)
+const inputNomeCliente = document.querySelector('#nome-cliente');
+const avisoNomeObrigatorio = document.querySelector('#aviso-nome-obrigatorio');
 const inputDataRetirada = document.querySelector('#data-retirada');
-const avisoPrazoCurto = document.querySelector('#aviso-prazo-curto');
-const inputObservacoes = document.querySelector('#observacoes-pedido');
 const avisoDataObrigatoria = document.querySelector('#aviso-data-obrigatoria');
+const avisoPrazoCurto = document.querySelector('#aviso-prazo-curto');
+const radiosModalidade = document.querySelectorAll('input[name="modalidade-entrega"]');
+const blocoObsRetirada = document.querySelector('#bloco-obs-retirada');
+const inputObservacoes = document.querySelector('#observacoes-pedido');
+
+// Etapa 3: Endereço de Entrega
+const inputNomeRecebedor = document.querySelector('#nome-recebedor');
+const inputEnderecoEntrega = document.querySelector('#endereco-entrega');
+const avisoEnderecoObrigatorio = document.querySelector('#aviso-endereco-obrigatorio');
+const inputObservacoesEntrega = document.querySelector('#observacoes-entrega');
 
 // Balões de Feedback do Carrinho
-const tooltipLembrete = document.querySelector('#tooltip-carrinho'); // Laranja (1 min)
-const balaoItemAdicionado = document.querySelector('#toast-adicionado'); // Azul (só no clique)
+const tooltipLembrete = document.querySelector('#tooltip-carrinho');
+const balaoItemAdicionado = document.querySelector('#toast-adicionado');
 
-// Estado salvo no navegador (localStorage)
+// Estado Global
 let carrinho = carregarCarrinho();
 let opcaoTortaSelecionada = localStorage.getItem('opcaoTortaSantoForno') || '';
+let modalidadeSelecionada = localStorage.getItem('modalidadeSantoForno') || 'retirada';
+let etapaAtual = 1;
 
 // ==========================================================================
-// 2. PERSISTÊNCIA DE DADOS (LOCALSTORAGE)
+// 2. MODAL DE FOTO 1:1 DO PRODUTO (CLIQUE NO ÍCONE CAMERA)
+// ==========================================================================
+function fecharModalFoto() {
+  if (modalFotoProduto) {
+    modalFotoProduto.classList.add('escondido');
+    if (fotoModalImg) fotoModalImg.src = '';
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const botaoFoto = event.target.closest('.btn-ver-foto');
+  if (!botaoFoto) return;
+
+  const produto = botaoFoto.closest('.produto');
+  if (!produto || !modalFotoProduto) return;
+
+  const caminhoFoto = botaoFoto.getAttribute('data-foto') || '';
+  const nome = produto.querySelector('.nome-produto')?.textContent.trim() || '';
+  const preco = produto.querySelector('.preco')?.textContent.trim() || '';
+
+  if (fotoModalImg) {
+    fotoModalImg.src = caminhoFoto;
+    fotoModalImg.alt = nome;
+  }
+  if (fotoModalNome) fotoModalNome.textContent = nome;
+  if (fotoModalPreco) fotoModalPreco.textContent = preco;
+
+  modalFotoProduto.classList.remove('escondido');
+});
+
+if (btnFecharFoto) {
+  btnFecharFoto.addEventListener('click', fecharModalFoto);
+}
+
+if (modalFotoProduto) {
+  modalFotoProduto.addEventListener('click', (event) => {
+    if (event.target === modalFotoProduto) {
+      fecharModalFoto();
+    }
+  });
+}
+
+// ==========================================================================
+// 3. PERSISTÊNCIA DE DADOS (LOCALSTORAGE)
 // ==========================================================================
 function salvarCarrinho() {
   localStorage.setItem('carrinhoSantoForno', JSON.stringify(carrinho));
   localStorage.setItem('opcaoTortaSantoForno', opcaoTortaSelecionada);
+  localStorage.setItem('modalidadeSantoForno', modalidadeSelecionada);
 }
 
 function carregarCarrinho() {
@@ -48,10 +120,120 @@ function carregarCarrinho() {
 }
 
 // ==========================================================================
-// 3. CONTROLE DO MODAL DO CARRINHO & MENU MOBILE
+// 4. CONTROLE DE ETAPAS (1: CARRINHO | 2: AGENDAMENTO | 3: ENTREGA)
+// ==========================================================================
+function irParaEtapa(numeroEtapa) {
+  const ehEntrega = modalidadeSelecionada === 'entrega';
+  if (numeroEtapa === 3 && !ehEntrega) numeroEtapa = 2;
+  etapaAtual = numeroEtapa;
+
+  Object.keys(paineisEtapas).forEach((num) => {
+    if (paineisEtapas[num]) {
+      paineisEtapas[num].classList.toggle('escondido', Number(num) !== etapaAtual);
+    }
+  });
+
+  tabsEtapas.forEach((tab) => {
+    tab.classList.toggle('ativa', Number(tab.dataset.etapa) === etapaAtual);
+  });
+
+  if (tabEtapa3) tabEtapa3.classList.toggle('escondido', !ehEntrega);
+  if (sepEtapa3) sepEtapa3.classList.toggle('escondido', !ehEntrega);
+  if (blocoObsRetirada) blocoObsRetirada.classList.toggle('escondido', ehEntrega);
+
+  if (btnLimpar) btnLimpar.classList.toggle('escondido', etapaAtual !== 1);
+  if (btnVoltarEtapa) btnVoltarEtapa.classList.toggle('escondido', etapaAtual === 1);
+
+  if (etapaAtual === 1) {
+    if (btnAvancarEtapa) {
+      btnAvancarEtapa.classList.remove('escondido');
+      btnAvancarEtapa.textContent = 'Continuar →';
+    }
+    if (btnEnviarWhatsapp) btnEnviarWhatsapp.classList.add('escondido');
+  } else if (etapaAtual === 2) {
+    if (ehEntrega) {
+      if (btnAvancarEtapa) {
+        btnAvancarEtapa.classList.remove('escondido');
+        btnAvancarEtapa.textContent = 'Ir para Entrega →';
+      }
+      if (btnEnviarWhatsapp) btnEnviarWhatsapp.classList.add('escondido');
+    } else {
+      if (btnAvancarEtapa) btnAvancarEtapa.classList.add('escondido');
+      if (btnEnviarWhatsapp) btnEnviarWhatsapp.classList.remove('escondido');
+    }
+  } else if (etapaAtual === 3) {
+    if (btnAvancarEtapa) btnAvancarEtapa.classList.add('escondido');
+    if (btnEnviarWhatsapp) btnEnviarWhatsapp.classList.remove('escondido');
+    if (inputNomeRecebedor && !inputNomeRecebedor.value.trim() && inputNomeCliente) {
+      inputNomeRecebedor.value = inputNomeCliente.value.trim();
+    }
+  }
+}
+
+function validarEtapa1() {
+  const nomesProdutos = Object.keys(carrinho);
+  if (nomesProdutos.length === 0) {
+    alert('Seu carrinho está vazio! Adicione pelo menos um item do cardápio para continuar.');
+    return false;
+  }
+  const temTorta = nomesProdutos.some((nome) => carrinho[nome].categoria === 'tortas');
+  if (temTorta && !opcaoTortaSelecionada) {
+    if (avisoTortaObrigatoria) avisoTortaObrigatoria.classList.remove('escondido');
+    alert('Por favor, selecione como deseja retirar sua(s) torta(s): Congelada ou Pronta para consumo.');
+    return false;
+  }
+  return true;
+}
+
+function validarEtapa2() {
+  let valido = true;
+  if (!inputNomeCliente || !inputNomeCliente.value.trim()) {
+    if (avisoNomeObrigatorio) avisoNomeObrigatorio.classList.remove('escondido');
+    if (inputNomeCliente) inputNomeCliente.classList.add('input-invalido');
+    valido = false;
+  }
+  if (!inputDataRetirada || !inputDataRetirada.value) {
+    if (avisoDataObrigatoria) avisoDataObrigatoria.classList.remove('escondido');
+    if (inputDataRetirada) inputDataRetirada.classList.add('input-invalido');
+    valido = false;
+  }
+  if (!valido) {
+    alert('Por favor, preencha seu nome e a data desejada para continuar.');
+  }
+  return valido;
+}
+
+tabsEtapas.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const destino = Number(tab.dataset.etapa);
+    if (destino === 1) irParaEtapa(1);
+    if (destino === 2 && validarEtapa1()) irParaEtapa(2);
+    if (destino === 3 && validarEtapa1() && validarEtapa2()) irParaEtapa(3);
+  });
+});
+
+if (btnAvancarEtapa) {
+  btnAvancarEtapa.addEventListener('click', () => {
+    if (etapaAtual === 1 && validarEtapa1()) {
+      irParaEtapa(2);
+    } else if (etapaAtual === 2 && validarEtapa2()) {
+      irParaEtapa(3);
+    }
+  });
+}
+
+if (btnVoltarEtapa) {
+  btnVoltarEtapa.addEventListener('click', () => {
+    if (etapaAtual > 1) irParaEtapa(etapaAtual - 1);
+  });
+}
+
+// ==========================================================================
+// 5. CONTROLE DOS MODAIS & MENU MOBILE
 // ==========================================================================
 if (btnAbrirCarrinho) {
   btnAbrirCarrinho.addEventListener('click', () => {
+    irParaEtapa(1);
     if (modalCarrinho) modalCarrinho.classList.remove('escondido');
   });
 }
@@ -70,7 +252,13 @@ if (modalCarrinho) {
   });
 }
 
-// Fecha o menu hambúrguer automaticamente ao clicar em qualquer link
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    fecharModalFoto();
+    if (modalCarrinho) modalCarrinho.classList.add('escondido');
+  }
+});
+
 const menuToggle = document.querySelector('#menu-toggle');
 document.querySelectorAll('.menu-navegacao a').forEach((link) => {
   link.addEventListener('click', () => {
@@ -79,24 +267,20 @@ document.querySelectorAll('.menu-navegacao a').forEach((link) => {
 });
 
 // ==========================================================================
-// 4. FEEDBACK VISUAL (BALÃO AZUL NO CLIQUE + LEMBRETE LARANJA DE 1 MINUTO)
+// 6. FEEDBACK VISUAL DO CARRINHO FLUTUANTE
 // ==========================================================================
 let timerEsconderLembrete;
 let timerEsconderAdicionado;
 
-// A) Acionado IMEDIATAMENTE e EXCLUSIVAMENTE quando clica em "Adicionar"
 function dispararAvisoItemAdicionado() {
-  // Pulsa o ícone do carrinho
   if (btnAbrirCarrinho) {
     btnAbrirCarrinho.classList.remove('carrinho-pulsando');
-    void btnAbrirCarrinho.offsetWidth; // Força reinício da animação em cliques rápidos
+    void btnAbrirCarrinho.offsetWidth;
     btnAbrirCarrinho.classList.add('carrinho-pulsando');
   }
 
-  // Mostra o balão azul na mesma posição do balão inicial e esconde após 1,5s
   if (balaoItemAdicionado) {
     balaoItemAdicionado.classList.remove('escondido');
-
     clearTimeout(timerEsconderAdicionado);
     timerEsconderAdicionado = setTimeout(() => {
       balaoItemAdicionado.classList.add('escondido');
@@ -104,12 +288,9 @@ function dispararAvisoItemAdicionado() {
   }
 }
 
-// B) Balão laranja periódico ("Confira seu pedido aqui" a cada 1 minuto)
 function mostrarLembretePeriodico() {
   if (!tooltipLembrete) return;
-
   tooltipLembrete.classList.remove('escondido');
-
   clearTimeout(timerEsconderLembrete);
   timerEsconderLembrete = setTimeout(() => {
     tooltipLembrete.classList.add('escondido');
@@ -119,7 +300,6 @@ function mostrarLembretePeriodico() {
 if (tooltipLembrete) {
   setTimeout(mostrarLembretePeriodico, 3000);
   setInterval(mostrarLembretePeriodico, 60000);
-
   if (btnAbrirCarrinho) {
     btnAbrirCarrinho.addEventListener('click', () => {
       clearTimeout(timerEsconderLembrete);
@@ -129,7 +309,7 @@ if (tooltipLembrete) {
 }
 
 // ==========================================================================
-// 5. RENDERIZAÇÃO DO CARRINHO E CÁLCULO DE TOTAIS
+// 7. RENDERIZAÇÃO DOS ITENS E CÁLCULO DE TOTAIS
 // ==========================================================================
 function atualizarCarrinho() {
   salvarCarrinho();
@@ -143,7 +323,6 @@ function atualizarCarrinho() {
 
   const nomesProdutos = Object.keys(carrinho);
 
-  // Estado vazio
   if (nomesProdutos.length === 0) {
     listaCarrinho.innerHTML = '<li class="item-vazio">Nenhum item adicionado ainda.</li>';
     if (contador) contador.textContent = 0;
@@ -152,15 +331,10 @@ function atualizarCarrinho() {
     return;
   }
 
-  // Desenha cada item adicionado
   nomesProdutos.forEach((nome) => {
     const item = carrinho[nome];
+    if (item.categoria === 'tortas') temTortaNoCarrinho = true;
 
-    if (item.categoria === 'tortas') {
-      temTortaNoCarrinho = true;
-    }
-
-    // Adicional de corte (+R$ 5,00 por unidade) apenas para Pães Italianos
     const adicionalCorte = (item.categoria === 'paes' && item.cortado) ? (5 * item.quantidade) : 0;
     const subtotal = (item.preco * item.quantidade) + adicionalCorte;
 
@@ -200,7 +374,6 @@ function atualizarCarrinho() {
     listaCarrinho.appendChild(li);
   });
 
-  // Exibe/oculta seleção obrigatória de retirada para tortas
   if (blocoOpcaoTorta) {
     if (temTortaNoCarrinho) {
       blocoOpcaoTorta.classList.remove('escondido');
@@ -216,8 +389,7 @@ function atualizarCarrinho() {
     }
   }
 
-  // Soma taxa fixa de entrega em Serra Negra
-  if (checkboxFrete && checkboxFrete.checked) {
+  if (modalidadeSelecionada === 'entrega') {
     valorTotal += 5;
   }
 
@@ -228,10 +400,8 @@ function atualizarCarrinho() {
 }
 
 // ==========================================================================
-// 6. EVENTOS DE INTERAÇÃO COM PRODUTOS E CARRINHO
+// 8. EVENTOS DE INTERAÇÃO COM PRODUTOS, CAMPOS E LIMPEZA
 // ==========================================================================
-
-// Delegação de clique para TODOS os botões "Adicionar" do cardápio
 document.addEventListener('click', (event) => {
   const botaoAdicionar = event.target.closest('.btn-adicionar');
   if (!botaoAdicionar) return;
@@ -258,10 +428,9 @@ document.addEventListener('click', (event) => {
   }
 
   atualizarCarrinho();
-  dispararAvisoItemAdicionado(); // Dispara o balão azul a CADA clique em qualquer item!
+  dispararAvisoItemAdicionado();
 });
 
-// Controles +, -, remover (✕) e checkbox de corte dentro do modal
 if (listaCarrinho) {
   listaCarrinho.addEventListener('click', (event) => {
     const alvo = event.target;
@@ -293,7 +462,6 @@ if (listaCarrinho) {
   });
 }
 
-// Opção obrigatória das tortas
 radiosTorta.forEach((radio) => {
   radio.addEventListener('change', (event) => {
     opcaoTortaSelecionada = event.target.value;
@@ -301,41 +469,35 @@ radiosTorta.forEach((radio) => {
   });
 });
 
-// Frete Serra Negra
-if (checkboxFrete) {
-  checkboxFrete.addEventListener('change', () => {
-    if (camposEntrega) {
-      camposEntrega.classList.toggle('escondido', !checkboxFrete.checked);
+radiosModalidade.forEach((radio) => {
+  if (radio.value === modalidadeSelecionada) radio.checked = true;
+  radio.addEventListener('change', (event) => {
+    modalidadeSelecionada = event.target.value;
+    atualizarCarrinho();
+    irParaEtapa(etapaAtual);
+  });
+});
+
+function vincularCampoSalvo(input, chaveStorage, avisoEl) {
+  if (!input) return;
+  const salvo = localStorage.getItem(chaveStorage);
+  if (salvo) input.value = salvo;
+
+  input.addEventListener('input', () => {
+    localStorage.setItem(chaveStorage, input.value);
+    if (input.value.trim()) {
+      input.classList.remove('input-invalido');
+      if (avisoEl) avisoEl.classList.add('escondido');
     }
-    atualizarCarrinho();
   });
 }
 
-// Botão Limpar Pedido
-if (btnLimpar) {
-  btnLimpar.addEventListener('click', () => {
-    carrinho = {};
-    opcaoTortaSelecionada = '';
-    localStorage.removeItem('carrinhoSantoForno');
-    localStorage.removeItem('opcaoTortaSantoForno');
-    localStorage.removeItem('dataRetiradaSantoForno');
-    localStorage.removeItem('observacoesSantoForno');
+vincularCampoSalvo(inputNomeCliente, 'nomeClienteSantoForno', avisoNomeObrigatorio);
+vincularCampoSalvo(inputNomeRecebedor, 'nomeRecebedorSantoForno');
+vincularCampoSalvo(inputEnderecoEntrega, 'enderecoSantoForno', avisoEnderecoObrigatorio);
+vincularCampoSalvo(inputObservacoes, 'observacoesSantoForno');
+vincularCampoSalvo(inputObservacoesEntrega, 'observacoesEntregaSantoForno');
 
-    if (checkboxFrete) checkboxFrete.checked = false;
-    if (camposEntrega) camposEntrega.classList.add('escondido');
-    radiosTorta.forEach((radio) => { radio.checked = false; });
-
-    if (inputDataRetirada) inputDataRetirada.value = '';
-    if (avisoPrazoCurto) avisoPrazoCurto.classList.add('escondido');
-    if (inputObservacoes) inputObservacoes.value = '';
-
-    atualizarCarrinho();
-  });
-}
-
-// ==========================================================================
-// 7. DATA DE RETIRADA (BLOQUEIO PASSADO + AVISO < 3 DIAS) E OBSERVAÇÕES
-// ==========================================================================
 function obterDataHojeISO() {
   const hoje = new Date();
   const ano = hoje.getFullYear();
@@ -346,35 +508,23 @@ function obterDataHojeISO() {
 
 function verificarPrazoData(dataSelecionadaStr) {
   if (!avisoPrazoCurto) return;
-
   if (!dataSelecionadaStr) {
     avisoPrazoCurto.classList.add('escondido');
     return;
   }
-
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
-
   const [ano, mes, dia] = dataSelecionadaStr.split('-').map(Number);
   const dataEscolhida = new Date(ano, mes - 1, dia);
   dataEscolhida.setHours(0, 0, 0, 0);
-
   const diferencaDias = Math.round((dataEscolhida - hoje) / (1000 * 60 * 60 * 24));
-
-  if (diferencaDias >= 0 && diferencaDias < 3) {
-    avisoPrazoCurto.classList.remove('escondido');
-  } else {
-    avisoPrazoCurto.classList.add('escondido');
-  }
+  avisoPrazoCurto.classList.toggle('escondido', !(diferencaDias >= 0 && diferencaDias < 3));
 }
 
 if (inputDataRetirada) {
   inputDataRetirada.min = obterDataHojeISO();
-
   inputDataRetirada.addEventListener('click', () => {
-    if (typeof inputDataRetirada.showPicker === 'function') {
-      inputDataRetirada.showPicker();
-    }
+    if (typeof inputDataRetirada.showPicker === 'function') inputDataRetirada.showPicker();
   });
 
   const dataSalva = localStorage.getItem('dataRetiradaSantoForno');
@@ -394,20 +544,32 @@ if (inputDataRetirada) {
   });
 }
 
-if (inputObservacoes) {
-  const obsSalva = localStorage.getItem('observacoesSantoForno');
-  if (obsSalva) inputObservacoes.value = obsSalva;
+if (btnLimpar) {
+  btnLimpar.addEventListener('click', () => {
+    carrinho = {};
+    opcaoTortaSelecionada = '';
+    modalidadeSelecionada = 'retirada';
 
-  inputObservacoes.addEventListener('input', (event) => {
-    localStorage.setItem('observacoesSantoForno', event.target.value);
+    [
+      'carrinhoSantoForno', 'opcaoTortaSantoForno', 'modalidadeSantoForno',
+      'nomeClienteSantoForno', 'dataRetiradaSantoForno', 'nomeRecebedorSantoForno',
+      'enderecoSantoForno', 'observacoesSantoForno', 'observacoesEntregaSantoForno'
+    ].forEach((chave) => localStorage.removeItem(chave));
+
+    radiosTorta.forEach((r) => { r.checked = false; });
+    radiosModalidade.forEach((r) => { r.checked = (r.value === 'retirada'); });
+    [inputNomeCliente, inputDataRetirada, inputNomeRecebedor, inputEnderecoEntrega, inputObservacoes, inputObservacoesEntrega]
+      .forEach((el) => { if (el) el.value = ''; });
+
+    if (avisoPrazoCurto) avisoPrazoCurto.classList.add('escondido');
+    atualizarCarrinho();
+    irParaEtapa(1);
   });
 }
 
 // ==========================================================================
-// 8. ENVIAR PEDIDO FORMATADO PARA O WHATSAPP
+// 9. ENVIAR PEDIDO FORMATADO PARA O WHATSAPP
 // ==========================================================================
-const btnEnviarWhatsapp = document.querySelector('#btn-enviar-whatsapp');
-
 function formatarDataBR(dataISO) {
   if (!dataISO) return '';
   const [ano, mes, dia] = dataISO.split('-');
@@ -416,35 +578,25 @@ function formatarDataBR(dataISO) {
 
 if (btnEnviarWhatsapp) {
   btnEnviarWhatsapp.addEventListener('click', () => {
-    const nomesProdutos = Object.keys(carrinho);
+    if (!validarEtapa1()) { irParaEtapa(1); return; }
+    if (!validarEtapa2()) { irParaEtapa(2); return; }
 
-    // 1. Validação: carrinho vazio
-    if (nomesProdutos.length === 0) {
-      alert('Seu carrinho está vazio! Adicione pelo menos um item do cardápio antes de enviar o pedido.');
-      return;
-    }
-
-   // 2. Validação: se houver torta, exige selecionar congelada ou pronta
-    const temTorta = nomesProdutos.some((nome) => carrinho[nome].categoria === 'tortas');
-    if (temTorta && !opcaoTortaSelecionada) {
-      alert('Por favor, selecione como deseja retirar sua(s) torta(s): Congelada ou Pronta para consumo.');
-      return;
-    }
-
-    // 2.1. Validação: data de retirada/entrega obrigatória
-    if (!inputDataRetirada || !inputDataRetirada.value) {
-      if (avisoDataObrigatoria) avisoDataObrigatoria.classList.remove('escondido');
-      if (inputDataRetirada) {
-        inputDataRetirada.classList.add('input-invalido');
-        inputDataRetirada.focus();
+    const ehEntrega = modalidadeSelecionada === 'entrega';
+    if (ehEntrega && (!inputEnderecoEntrega || !inputEnderecoEntrega.value.trim())) {
+      if (avisoEnderecoObrigatorio) avisoEnderecoObrigatorio.classList.remove('escondido');
+      if (inputEnderecoEntrega) {
+        inputEnderecoEntrega.classList.add('input-invalido');
+        inputEnderecoEntrega.focus();
       }
-      alert('Por favor, selecione a data desejada para retirada ou entrega antes de enviar o pedido.');
+      alert('Por favor, informe o endereço completo para entrega.');
       return;
     }
 
+    const nomeCliente = inputNomeCliente.value.trim();
+    const nomesProdutos = Object.keys(carrinho);
+    const temTorta = nomesProdutos.some((nome) => carrinho[nome].categoria === 'tortas');
 
-    // 3. Monta o cabeçalho da mensagem
-    let mensagem = 'Olá, Santo Forno! Gostaria de fazer o seguinte pedido:\n\n';
+    let mensagem = `Olá, Santo Forno! Meu nome é *${nomeCliente}* e gostaria de fazer o seguinte pedido:\n\n`;
     mensagem += '🛒 *ITENS DO PEDIDO:*\n';
 
     let valorTotal = 0;
@@ -461,43 +613,35 @@ if (btnEnviarWhatsapp) {
       mensagem += `• ${item.quantidade}x ${nome}${detalheCorte} — ${subtotalFormatado}\n`;
     });
 
-    // 4. Detalhe da Torta (se houver)
     if (temTorta && opcaoTortaSelecionada) {
-      const textoTorta = opcaoTortaSelecionada === 'congelada'
-        ? 'Retirar torta congelada'
-        : 'Retirar torta pronta para consumo';
-      mensagem += `\n🥧 *Preparo da Torta:* ${textoTorta}\n`;
+      mensagem += `\n🥧 *Preparo da Torta:* ${opcaoTortaSelecionada}\n`;
     }
 
-    // 5. Entrega ou Retirada
-    if (checkboxFrete && checkboxFrete.checked) {
+    mensagem += `\n📅 *Data desejada:* ${formatarDataBR(inputDataRetirada.value)}\n`;
+
+    if (ehEntrega) {
       valorTotal += 5;
-      const nomeRecebedor = document.querySelector('#nome-recebedor')?.value.trim() || 'Não informado';
-      const enderecoEntrega = document.querySelector('#endereco-entrega')?.value.trim() || 'Não informado';
+      const recebedor = inputNomeRecebedor?.value.trim() || nomeCliente;
+      const endereco = inputEnderecoEntrega.value.trim();
 
       mensagem += `\n🚚 *Entrega:* Frete Serra Negra (+R$ 5,00)\n`;
-      mensagem += `• *Recebedor:* ${nomeRecebedor}\n`;
-      mensagem += `• *Endereço:* ${enderecoEntrega}\n`;
+      mensagem += `• *Recebedor:* ${recebedor}\n`;
+      mensagem += `• *Endereço:* ${endereco}\n`;
+
+      if (inputObservacoesEntrega && inputObservacoesEntrega.value.trim()) {
+        mensagem += `📝 *Observações:* ${inputObservacoesEntrega.value.trim()}\n`;
+      }
     } else {
       mensagem += `\n🏠 *Modalidade:* Retirada no local (ou frete a consultar)\n`;
+      if (inputObservacoes && inputObservacoes.value.trim()) {
+        mensagem += `📝 *Observações:* ${inputObservacoes.value.trim()}\n`;
+      }
     }
 
-    // 6. Data desejada (se preenchida)
-    if (inputDataRetirada && inputDataRetirada.value) {
-      mensagem += `📅 *Data desejada:* ${formatarDataBR(inputDataRetirada.value)}\n`;
-    }
-
-    // 7. Observações (se preenchidas)
-    if (inputObservacoes && inputObservacoes.value.trim()) {
-      mensagem += `📝 *Observações:* ${inputObservacoes.value.trim()}\n`;
-    }
-
-    // 8. Total Geral
     const totalGeralFormatado = 'R$ ' + valorTotal.toFixed(2).replace('.', ',');
     mensagem += `\n💰 *TOTAL ESTIMADO:* ${totalGeralFormatado}\n\n`;
     mensagem += '_Aguardo a confirmação da disponibilidade e chave Pix!_';
 
-    // 9. Codifica o texto e abre o WhatsApp da Santo Forno
     const numeroWhatsapp = '5519999213704';
     const urlWhatsapp = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensagem)}`;
     window.open(urlWhatsapp, '_blank');
@@ -505,6 +649,7 @@ if (btnEnviarWhatsapp) {
 }
 
 // ==========================================================================
-// 8. INICIALIZAÇÃO
+// 10. INICIALIZAÇÃO
 // ==========================================================================
 atualizarCarrinho();
+irParaEtapa(1);

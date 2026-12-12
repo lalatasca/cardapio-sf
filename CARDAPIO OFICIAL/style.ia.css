@@ -87,7 +87,6 @@ body {
   background-color: var(--laranja-santo-forno);
 }
 
-/* Oculta os controlos hambúrguer por padrão em ecrãs de computador */
 .menu-toggle,
 .hamburger {
   display: none;
@@ -184,7 +183,6 @@ body {
   font-style: italic;
 }
 
-/* Estrutura das Linhas de Produto */
 .lista-produtos {
   list-style: none;
   padding: 0;
@@ -209,6 +207,40 @@ body {
   align-items: flex-start;
   flex: 1;
   padding-right: 10px;
+}
+
+/* Linha do Nome + Ícone de Câmera */
+.linha-nome-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-ver-foto {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-ver-foto:hover,
+.btn-ver-foto:focus-visible {
+  transform: scale(1.15);
+  background-color: rgba(255, 176, 95, 0.28);
+}
+
+.icone-camera {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
 }
 
 .nome-produto {
@@ -275,10 +307,8 @@ body {
   display: block;
 }
 
-/* Imagens Padrão das Secções */
-.imagem-produto,
-.imagem-produto-especiais,
-.imagem-produto-massas {
+/* Imagens Padrão das Secções (Pães, Especiais, Massas, Mel, Alvorada, Geléias) */
+.imagem-produto {
   width: 100%;
   height: 320px;
   object-fit: cover;
@@ -297,6 +327,7 @@ body {
   border-bottom: 1px solid var(--laranja-santo-forno);
   padding-bottom: 4px;
 }
+
 /* ==========================================================================
    5. MOSAICO DE TORTAS
    ========================================================================== */
@@ -328,7 +359,6 @@ body {
   box-shadow: 0 6px 14px rgba(14, 14, 82, 0.1);
 }
 
-/* Diferenciação visual das Tortas Salgadas (Azul-claro translúcido) */
 .item-torta-salgada {
   background-color: rgba(173, 216, 230, 0.28);
   border: 1px solid rgba(14, 14, 82, 0.18);
@@ -365,6 +395,7 @@ body {
   margin-top: 8px;
   width: 100%;
 }
+
 /* ==========================================================================
    6. SECÇÃO SANTA COLMEIA
    ========================================================================== */
@@ -403,15 +434,6 @@ body {
   border-radius: 8px;
   border-left: 4px solid var(--sc-preto);
   margin-bottom: 20px;
-}
-
-.imagem-apiario {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  border: 1px solid var(--sc-preto);
 }
 
 .santa-colmeia-produtos .lista-produtos li {
@@ -474,16 +496,6 @@ body {
   margin-bottom: 0;
 }
 
-.imagem-produto-ampliada {
-  width: 100%;
-  height: 320px;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 8px;
-  margin-top: 15px;
-  display: block;
-}
-
 /* ==========================================================================
    7.1. SECÇÃO ALVORADA DA SERRA
    ========================================================================== */
@@ -536,20 +548,17 @@ body {
   font-weight: 600;
 }
 
-.imagem-produto-inteira {
-  width: 100%;
-  height: auto;
-  max-height: 550px;
-  object-fit: contain;
-  border-radius: 8px;
-  margin-top: 15px;
-  display: block;
-}
-
 /* ==========================================================================
    8. BOTÕES DE WHATSAPP E AVALIAÇÕES
    ========================================================================== */
-.container-btn-whatsapp-principal {
+
+/* Enquadramento do widget do SociableKIT */
+.secao-avaliacoes .sk-ww-google-reviews {
+  max-width: 720px;
+  margin: 0 auto 16px auto;
+  overflow: hidden;
+}
+   .container-btn-whatsapp-principal {
   text-align: center;
   margin: 25px 0 35px 0;
 }
@@ -591,36 +600,60 @@ body {
 }
 
 .cards-avaliacoes {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 16px 0 20px 0;
+  text-align: left;
 }
 
 .card-avaliacao {
   background-color: var(--bege-fundo);
-  padding: 18px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 176, 95, 0.4);
+  border: 1px solid rgba(255, 176, 95, 0.45);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(14, 14, 82, 0.05);
+}
+
+.topo-avaliacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .estrelas {
-  color: #FFD700;
-  font-size: 16px;
-  margin-bottom: 6px;
+  color: #f5a623;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.selo-google {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #777;
+  background-color: var(--branco);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .texto-avaliacao {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-style: italic;
-  margin: 0 0 8px 0;
+  line-height: 1.4;
+  margin: 0;
   color: var(--azul-marinho);
 }
 
 .autor-avaliacao {
-  font-size: 12px;
-  font-weight: 600;
-  color: #666;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #555;
+  margin-top: 2px;
 }
 
 .botoes-avaliacoes {
@@ -916,11 +949,10 @@ body {
   z-index: 9999;
 }
 
-/* Formato base compartilhado pelos dois balões (posição e tamanho idênticos) */
 .tooltip-carrinho {
   position: absolute;
-  bottom: 72px; /* Mesma altura exata acima do carrinho */
-  right: 12px;  /* Mesmo deslocamento lateral */
+  bottom: 72px;
+  right: 12px;
   width: 68px;
   height: 68px;
   border-radius: 50%;
@@ -941,7 +973,6 @@ body {
   animation: aparecerTooltip 0.25s ease forwards;
 }
 
-/* Biquinho apontando para o carrinho */
 .tooltip-carrinho::after {
   content: '';
   position: absolute;
@@ -955,12 +986,11 @@ body {
   z-index: -1;
 }
 
-/* Variação Azul-Marinho: EXCLUSIVA para o clique em "Adicionar" */
 .tooltip-adicionado {
   background-color: var(--azul-marinho);
   color: var(--bege-fundo);
   border: 2px solid var(--laranja-santo-forno);
-  z-index: 10001; /* Fica por cima caso o laranja esteja visível */
+  z-index: 10001;
 }
 
 .tooltip-adicionado::after {
@@ -1030,21 +1060,102 @@ body {
 }
 
 /* ==========================================================================
-   15. MODAL DO CARRINHO (POP-UP OVERLAY)
+   15. MODAL DE FOTO DO PRODUTO (QUADRADO 1:1) & MODAL DO CARRINHO
    ========================================================================== */
+.foto-modal-overlay,
 .carrinho-modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.65);
+  background-color: rgba(0, 0, 0, 0.72);
   z-index: 10000;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 20px;
   backdrop-filter: blur(3px);
+}
+
+.foto-modal-conteudo {
+  position: relative;
+  background-color: var(--branco);
+  width: 100%;
+  max-width: 380px;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--laranja-santo-forno);
+  animation: modalEntrada 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.btn-fechar-foto {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--azul-marinho);
+  color: var(--bege-fundo);
+  border: 2px solid var(--laranja-santo-forno);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.btn-fechar-foto:hover {
+  transform: scale(1.1);
+}
+
+/* Garante que TODAS as fotos abertas tenham o mesmo formato quadrado 1:1 */
+.foto-quadrada-wrapper {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--bege-fundo);
+}
+
+.foto-quadrada-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.foto-modal-legenda {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(14, 14, 82, 0.15);
+}
+
+.foto-modal-legenda h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--azul-marinho);
+}
+
+.foto-modal-legenda span {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--azul-marinho);
+  background-color: var(--laranja-santo-forno);
+  padding: 3px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
 }
 
 .carrinho-modal-conteudo {
@@ -1256,55 +1367,109 @@ body {
 }
 
 /* ==========================================================================
-   17. OPÇÃO DE FRETE E CAMPOS DE ENTREGA NO MODAL
+   17. NAVEGAÇÃO MULTI-ETAPAS DO CARRINHO (1. CARRINHO | 2. AGENDAMENTO | 3. ENTREGA)
    ========================================================================== */
-.carrinho-modal-frete {
-  background-color: #fdf9f5;
-  padding: 12px 20px;
-  border-top: 1px solid rgba(14, 14, 82, 0.1);
+.carrinho-etapas-nav {
+  background-color: var(--bege-fundo);
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(14, 14, 82, 0.12);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.etapa-tab {
+  background: none;
+  border: none;
+  font-family: var(--fonte-corpo);
+  font-size: 13px;
+  font-weight: 600;
+  color: #777;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.etapa-tab.ativa {
+  color: var(--azul-marinho);
+  font-weight: 700;
+  border-bottom: 2px solid var(--laranja-santo-forno);
+}
+
+.etapa-separador {
+  color: rgba(14, 14, 82, 0.25);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.carrinho-etapa-painel .carrinho-modal-corpo {
+  max-height: 360px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
+}
+
+.bloco-destaque-modal {
+  background-color: #fdf9f5;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 176, 95, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-modalidade {
+  background-color: #fdf9f5;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(14, 14, 82, 0.15);
 }
 
 .frete-opcao {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--azul-marinho);
   cursor: pointer;
   user-select: none;
 }
 
-.frete-opcao input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
+.frete-opcao input[type="radio"] {
+  width: 16px;
+  height: 16px;
   accent-color: var(--azul-marinho);
   cursor: pointer;
 }
 
 .frete-obs {
-  font-size: 12px;
+  font-size: 11.5px;
   color: #777;
   font-style: italic;
-  padding-left: 25px;
 }
 
-.campos-entrega {
+.campo-agendamento {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-  padding-left: 25px;
+  gap: 6px;
+}
+
+.label-agendamento {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--azul-marinho);
 }
 
 .input-entrega {
   width: 100%;
-  padding: 8px 10px;
+  padding: 9px 11px;
   font-family: var(--fonte-corpo);
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--azul-marinho);
   background-color: var(--branco);
   border: 1px solid rgba(14, 14, 82, 0.25);
@@ -1317,9 +1482,11 @@ body {
   border-color: var(--laranja-santo-forno);
 }
 
-/* ==========================================================================
-   VARIAÇÕES DE PRODUTOS NO CARRINHO (CORTE DE PÃO E RETIRADA DE TORTA)
-   ========================================================================== */
+.textarea-obs {
+  resize: vertical;
+  min-height: 54px;
+}
+
 .opcao-corte-pao {
   display: inline-flex;
   align-items: center;
@@ -1345,21 +1512,12 @@ body {
   font-size: 13px;
   font-weight: 700;
   color: var(--azul-marinho);
-  margin-bottom: 4px;
-}
-
-.frete-opcao input[type="radio"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--azul-marinho);
-  cursor: pointer;
 }
 
 .aviso-obrigatorio {
   font-size: 12px;
   color: #c0392b;
   font-weight: 600;
-  margin-top: 2px;
 }
 
 .input-invalido {
@@ -1367,37 +1525,7 @@ body {
   background-color: #fff8f8 !important;
 }
 
-/* ==========================================================================
-   DATA DE RETIRADA E OBSERVAÇÕES NO CARRINHO
-   ========================================================================== */
-.carrinho-modal-agendamento {
-  background-color: #fdf9f5;
-  padding: 12px 20px;
-  border-top: 1px solid rgba(14, 14, 82, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.campo-agendamento {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.label-agendamento {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--azul-marinho);
-}
-
-.textarea-obs {
-  resize: vertical;
-  min-height: 54px;
-}
-
 .aviso-prazo {
-  margin-top: 4px;
   padding: 8px 10px;
   background-color: rgba(255, 176, 95, 0.25);
   border-left: 3px solid var(--laranja-santo-forno);
@@ -1407,13 +1535,45 @@ body {
   color: var(--azul-marinho);
 }
 
-/* ==========================================================================
-   BOTÃO DE FINALIZAR PEDIDO VIA WHATSAPP (DENTRO DO MODAL)
-   ========================================================================== */
 .acoes-carrinho {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.btn-voltar-etapa {
+  background-color: transparent;
+  color: var(--azul-marinho);
+  border: 1px solid var(--azul-marinho);
+  font-family: var(--fonte-corpo);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-voltar-etapa:hover {
+  background-color: rgba(14, 14, 82, 0.08);
+}
+
+.btn-avancar-etapa {
+  background-color: var(--azul-marinho);
+  color: var(--bege-fundo);
+  border: none;
+  font-family: var(--fonte-corpo);
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-avancar-etapa:hover {
+  background-color: var(--laranja-santo-forno);
+  color: var(--azul-marinho);
 }
 
 .btn-finalizar-whatsapp {
@@ -1438,10 +1598,6 @@ body {
   transform: scale(1.03);
 }
 
-.btn-finalizar-whatsapp:active {
-  transform: scale(0.98);
-}
-
 /* ==========================================================================
    18. MEDIA QUERIES (RESPONSIVIDADE PARA TELEMÓVEL E TABLET)
    ========================================================================== */
@@ -1456,7 +1612,6 @@ body {
     position: relative;
     z-index: 1001;
   }
-
   .hamburger span {
     height: 3px;
     width: 100%;
@@ -1464,7 +1619,6 @@ body {
     border-radius: 2px;
     transition: all 0.3s ease-in-out;
   }
-
   .menu-navegacao ul {
     display: none;
     flex-direction: column;
@@ -1473,19 +1627,15 @@ body {
     padding: 12px 0 8px 0;
     gap: 10px;
   }
-
   .menu-toggle:checked ~ ul {
     display: flex;
   }
-
   .menu-toggle:checked ~ .hamburger span:nth-child(1) {
     transform: translateY(8px) rotate(45deg);
   }
-
   .menu-toggle:checked ~ .hamburger span:nth-child(2) {
     opacity: 0;
   }
-
   .menu-toggle:checked ~ .hamburger span:nth-child(3) {
     transform: translateY(-8px) rotate(-45deg);
   }
@@ -1496,92 +1646,38 @@ body {
   .historia-container:hover {
     transform: none;
   }
-
   .container-cardapio {
     padding: 10px 12px 20px 12px;
   }
-
   .secao-cardapio {
     padding: 18px 15px;
     margin-bottom: 25px;
   }
-
   .menu-titulo {
     font-size: 36px;
   }
-
   .secao-cardapio h3,
   .historia-container h2 {
     font-size: 28px;
   }
-
   .item-torta {
     flex: 1 1 calc(50% - 10px);
   }
-
-  .imagem-produto,
-  .imagem-produto-especiais,
-  .imagem-produto-massas,
-  .imagem-produto-ampliada {
+  .imagem-produto {
     height: 240px;
   }
-.carrinho-flutuante-wrapper {
+  .carrinho-flutuante-wrapper {
     bottom: 85px;
     right: 15px;
     width: 50px;
     height: 50px;
   }
-
   .carrinho-flutuante {
     width: 50px;
     height: 50px;
   }
-
   .tooltip-carrinho {
     bottom: 64px;
     right: 10px;
   }
-
-}
-
-/* ==========================================================================
-   ANIMAÇÃO DE FEEDBACK AO ADICIONAR ITEM NO CARRINHO
-   ========================================================================== */
-@keyframes pulsoCarrinho {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.18); }
-  100% { transform: scale(1); }
-}
-
-.carrinho-pulsando {
-  animation: pulsoCarrinho 0.35s ease;
-}
-
-/* ==========================================================================
-   AVISO RÁPIDO AO CLICAR EM "ADICIONAR" (INDEPENDENTE DO TOOLTIP)
-   ========================================================================== */
-.toast-adicionado {
-  position: fixed;
-  bottom: 152px;
-  right: 20px;
-  background-color: var(--azul-marinho);
-  color: var(--bege-fundo);
-  border: 2px solid var(--laranja-santo-forno);
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-size: 12.5px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  z-index: 10000;
-  pointer-events: none;
-  animation: fadeInToast 0.2s ease;
-}
-
-.toast-adicionado.escondido {
-  display: none !important;
-}
-
-@keyframes fadeInToast {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
